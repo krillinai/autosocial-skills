@@ -1,0 +1,15 @@
+{
+  "video": "videos/demo.mp4",
+  "metadata": {
+    "title": "7分钟赶走脑雾",
+    "description": "感觉大脑迟钝、分心或精神疲惫？这个7分钟的简单方法能帮你快速消除脑雾，恢复专注力。",
+    "tags": "脑雾,专注力,神经科学,心理技巧,效率提升"
+  },
+  "platforms": ["xhs", "douyin", "kuaishou", "wechat"],
+  "accounts": {
+    "xhs": "cookiesFile/xhs_account.json",
+    "douyin": "cookiesFile/douyin_account.json",
+    "kuaishou": "cookiesFile/kuaishou_account.json",
+    "wechat": "cookiesFile/wechat_account.json"
+  }
+}

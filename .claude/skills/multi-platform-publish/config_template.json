@@ -1,0 +1,14 @@
+{
+  "video": "videos/demo.mp4",
+  "metadata": {
+    "title": "视频标题（建议30字以内）",
+    "description": "视频描述，详细介绍视频内容",
+    "tags": "标签1,标签2,标签3,标签4,标签5"
+  },
+  "accounts": {
+    "xhs": "cookies/xhs_account.json",
+    "douyin": "cookies/douyin_account.json",
+    "kuaishou": "cookies/kuaishou_account.json",
+    "wechat": "cookies/wechat_account.json"
+  }
+}

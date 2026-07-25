@@ -1,390 +1,257 @@
-# Auto Social - 自动化社交媒体视频上传工具
+# AutoSocial Skills
 
-<div align="center">
+使用 Playwright 辅助将本地视频上传到小红书、抖音、快手和微信视频号，并自动填写标题、描述与标签。工具会在可见浏览器中运行，最终发布动作由用户检查后手动完成。
 
-[![Python Version](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Playwright](https://img.shields.io/badge/playwright-1.40+-orange.svg)](https://playwright.dev/)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Playwright](https://img.shields.io/badge/Playwright-1.40%2B-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/python/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**一键上传视频到小红书、抖音、快手、微信视频号**
+## 支持平台
 
-[功能特性](#功能特性) • [快速开始](#快速开始) • [使用指南](#使用指南) • [常见问题](#常见问题)
+| 平台 | 脚本 | 自动完成 | 用户完成 |
+| --- | --- | --- | --- |
+| 小红书 | `xhs_uploader.py` | 上传视频、填写标题/描述/标签 | 检查内容并点击发布 |
+| 抖音 | `douyin_uploader.py` | 上传视频、填写内容、尝试选择推荐封面 | 检查内容并点击发布 |
+| 快手 | `kuaishou_uploader.py` | 上传视频、填写描述与标签 | 检查内容并点击发布 |
+| 微信视频号 | `wechat_channels_uploader.py` | 上传视频、填写描述/标签/短标题 | 检查内容并点击发表 |
 
-</div>
+平台页面经常更新，选择器可能随平台改版失效。首次使用或脚本更新后，建议先用非重要内容进行验证。
 
----
+## 工作方式
 
-## 📖 简介
+每个平台都分为两步：
 
-Auto Social 是一个基于 Playwright 的自动化视频上传工具，支持一键将视频发布到国内主流短视频平台。
+1. `login` 打开平台登录页，由用户完成扫码或账号登录，再保存本地浏览器状态。
+2. `upload` 使用已保存的登录状态打开发布页，上传视频并填写元数据，停在最终发布按钮前等待用户确认。
 
-### 支持平台
+Cookie 和其他登录状态只保存在本机的 `cookiesFile/` 目录。该目录已被 Git 忽略，不要手动提交或分享其中的文件。
 
-- 🔴 **小红书** (Xiaohongshu / RED)
-- 🎵 **抖音** (Douyin / TikTok China)
-- ⚡ **快手** (Kuaishou / Kwai)
-- 💬 **微信视频号** (WeChat Channels)
-
-### 关键词
-
-`小红书上传` `抖音上传` `快手上传` `视频号上传` `自动化发布` `短视频工具` `社交媒体` `内容分发` `Xiaohongshu` `Douyin` `Kuaishou` `WeChat Channels` `Video Upload` `Social Media Automation` `Content Distribution` `Python Automation` `Playwright`
-
----
-
-## ✨ 功能特性
-
-- ✅ **统一接口** - 四个平台使用相同的命令行参数
-- ✅ **自动登录** - Cookie 持久化，登录一次长期有效
-- ✅ **智能填充** - 自动填充标题、描述、标签
-- ✅ **元数据支持** - 支持从 JSON 文件批量读取
-- ✅ **安全可靠** - 手动确认发布，避免误操作
-- ✅ **封面处理** - 抖音自动选择推荐封面
-- ✅ **实时反馈** - 详细的上传进度提示
-
----
-
-## 🚀 快速开始
+## 安装
 
 ### 环境要求
 
-- Python 3.8+
-- Playwright
-- 支持的操作系统：Windows / macOS / Linux
+- Python 3.8 或更高版本
+- Windows、macOS 或带图形桌面环境的 Linux
+- 可以访问对应平台创作者后台的账号和网络环境
 
 ### 安装步骤
 
-1. **克隆项目**
-
 ```bash
-git clone https://github.com/yourusername/auto_social.git
-cd auto_social
+git clone https://github.com/krillinai/autosocial-skills.git
+cd autosocial-skills
+
+python3 -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+
+python -m pip install -r requirements.txt
+python -m playwright install chromium
 ```
 
-2. **安装依赖**
+如果 Playwright 自带 Chromium 无法正常登录，可以在 [`conf.py`](conf.py) 中设置本机 Chrome 路径。
+
+## 快速开始
+
+以下示例使用小红书，其他平台的命令结构相同。
+
+### 1. 登录并保存状态
 
 ```bash
-pip install playwright
-playwright install chromium
-```
-
-3. **配置环境**
-
-创建 `conf.py` 文件（可选）：
-
-```python
-from pathlib import Path
-
-BASE_DIR = Path(__file__).parent
-LOCAL_CHROME_PATH = None  # 或指定 Chrome 路径
-```
-
----
-
-## 📚 使用指南
-
-### 🚀 快速开始：使用 Claude Code Skill（推荐）
-
-如果你使用 Claude Code，可以通过 skill 一键发布到所有平台：
-
-1. **安装 skill 到全局**（可选，让所有项目都能使用）
-   ```bash
-   cp -r .claude/skills/multi-platform-publish ~/.claude/skills/
-   ```
-
-2. **准备配置文件**
-   ```bash
-   cp publish_config.example.json my_publish.json
-   # 编辑 my_publish.json，填入你的视频信息
-   ```
-
-3. **对 Claude 说**
-   ```
-   使用 my_publish.json 发布视频
-   ```
-
-Claude 会自动依次发布到所有平台，并生成发布报告。
-
-详细说明请查看 [Skill 使用文档](.claude/skills/multi-platform-publish/README.md)。
-
----
-
-### 基本用法
-
-每个平台的使用方式完全一致，分为两步：**登录** 和 **上传**。
-
-#### 1. 登录平台
-
-首次使用需要先登录，Cookie 会自动保存。
-
-```bash
-# 小红书登录
 python xhs_uploader.py login
-
-# 抖音登录
-python douyin_uploader.py login
-
-# 快手登录
-python kuaishou_uploader.py login
-
-# 微信视频号登录
-python wechat_channels_uploader.py login
 ```
 
-登录步骤：
-1. 脚本会打开浏览器
-2. 使用手机扫码或账号密码登录
-3. 登录成功后，在 Playwright 调试器中点击【继续】按钮
-4. Cookie 自动保存到 `cookiesFile/` 目录
+浏览器打开后：
 
-#### 2. 上传视频
+1. 完成扫码或账号登录。
+2. 确认已经进入创作者后台。
+3. 在 Playwright 调试器中点击继续。
+4. 登录状态保存到 `cookiesFile/xhs_account.json`。
 
-**方式一：使用命令行参数**
+### 2. 准备视频元数据
+
+```bash
+cp metadata_example.json metadata.json
+```
+
+`metadata.json` 格式：
+
+```json
+{
+  "title": "视频标题",
+  "description": "视频描述",
+  "tags": "标签1,标签2,标签3"
+}
+```
+
+### 3. 上传并填写内容
 
 ```bash
 python xhs_uploader.py upload \
-  --video "视频.mp4" \
+  --video "/absolute/path/to/video.mp4" \
+  --metadata metadata.json
+```
+
+脚本填充完成后会暂停。请在浏览器中检查封面、标题、正文、标签和平台提示，再手动点击发布。完成后回到 Playwright 调试器点击继续，让脚本保存最新登录状态并退出。
+
+## 平台命令
+
+| 平台 | 登录 | 上传 |
+| --- | --- | --- |
+| 小红书 | `python xhs_uploader.py login` | `python xhs_uploader.py upload --video video.mp4 --metadata metadata.json` |
+| 抖音 | `python douyin_uploader.py login` | `python douyin_uploader.py upload --video video.mp4 --metadata metadata.json` |
+| 快手 | `python kuaishou_uploader.py login` | `python kuaishou_uploader.py upload --video video.mp4 --metadata metadata.json` |
+| 微信视频号 | `python wechat_channels_uploader.py login` | `python wechat_channels_uploader.py upload --video video.mp4 --metadata metadata.json` |
+
+## 命令行参数
+
+四个平台使用相同的基础参数：
+
+| 参数 | 说明 | 必填 |
+| --- | --- | --- |
+| `action` | `login` 或 `upload` | 是 |
+| `--video` | 本地视频路径 | `upload` 时必填 |
+| `--title` | 视频标题 | 否 |
+| `--desc` | 视频描述 | 否 |
+| `--tags` | 以英文逗号分隔的标签 | 否 |
+| `--metadata` | 包含标题、描述和标签的 JSON 文件 | 否 |
+| `--account` | 登录状态文件路径 | 否 |
+
+可以不用元数据文件，直接传入内容：
+
+```bash
+python douyin_uploader.py upload \
+  --video video.mp4 \
   --title "视频标题" \
   --desc "视频描述" \
   --tags "标签1,标签2,标签3"
 ```
 
-**方式二：使用元数据文件（推荐）**
+如果同时提供 `--metadata` 和单独的文案参数，脚本会使用元数据文件中的对应内容。
 
-创建 `metadata.json`：
+## 多账号
+
+通过 `--account` 为同一平台保存不同登录状态：
+
+```bash
+python xhs_uploader.py login --account cookiesFile/xhs_brand_a.json
+
+python xhs_uploader.py upload \
+  --account cookiesFile/xhs_brand_a.json \
+  --video video.mp4 \
+  --metadata metadata.json
+```
+
+建议使用能识别平台和账号用途的文件名。不要分享账号状态文件。
+
+## 使用 Agent Skill
+
+仓库包含 Claude Code Skill：`.claude/skills/multi-platform-publish/`。它负责读取配置、检查文件并依次调用各平台脚本，仍然需要用户在每个平台完成最终发布确认。
+
+### 安装
+
+在仓库根目录运行：
+
+```bash
+bash install_skill.sh
+```
+
+Windows：
+
+```bat
+install_skill.bat
+```
+
+### 配置
+
+```bash
+cp publish_config.example.json my_publish.json
+```
 
 ```json
 {
-  "title": "7分钟就能赶走脑雾",
-  "description": "感觉大脑迟钝、分心或精神疲惫？这个7分钟的简单方法能帮你快速消除脑雾，恢复专注力。",
-  "tags": "脑雾,专注力,神经科学,心理技巧,效率提升"
+  "video": "videos/demo.mp4",
+  "metadata": {
+    "title": "视频标题",
+    "description": "视频描述",
+    "tags": "标签1,标签2,标签3"
+  },
+  "platforms": ["xhs", "douyin"],
+  "accounts": {
+    "xhs": "cookiesFile/xhs_account.json",
+    "douyin": "cookiesFile/douyin_account.json"
+  }
 }
 ```
 
-然后运行：
+然后在 Claude Code 中明确调用：
 
-```bash
-python xhs_uploader.py upload --video "视频.mp4" --metadata metadata.json
+```text
+使用 multi-platform-publish Skill，读取 my_publish.json，检查配置后依次准备发布。
 ```
 
----
+`publish_config.example.json` 是 Agent 工作流的输入，不是上传脚本本身支持的命令行参数。各上传脚本接受的是 `--video`、`--metadata` 和 `--account` 等参数。
 
-## 🎯 平台特性
+更多说明见 [`QUICKSTART.md`](QUICKSTART.md) 和 [Skill 文档](.claude/skills/multi-platform-publish/README.md)。
 
-### 小红书 (xhs_uploader.py)
+## 安全边界
 
-- 支持标题、描述、标签
-- 自动检测上传完成
-- 手动确认发布
+- 最终发布按钮必须由用户点击，脚本不会代替用户完成发布决定。
+- 登录状态文件可能包含敏感会话信息，应按凭证管理。
+- 运行前检查目标账号、视频、文案、标签、封面和可见范围。
+- 不要在不清楚平台规则或未获得内容授权时批量上传。
+- 本项目不会绕过验证码、平台权限或账号安全检查。
 
-```bash
-# 登录
-python xhs_uploader.py login
+## 常见问题
 
-# 上传
-python xhs_uploader.py upload --video video.mp4 --metadata metadata.json
+### 提示 Cookie 文件不存在
+
+先执行对应平台的登录命令。如果使用了自定义 `--account`，登录和上传必须使用同一路径。
+
+### 登录状态已经过期
+
+重新执行 `login`。平台可能因为会话过期、账号安全检查或环境变化要求再次登录。
+
+### 页面打开了，但找不到输入框或上传按钮
+
+平台页面可能已经改版。先确认账号具备发布权限和页面没有弹窗，再提交 Issue，并附上平台、失败步骤、终端错误信息和页面变化描述。请勿上传 Cookie、手机号、账号名或包含个人信息的截图。
+
+### 上传后脚本一直没有退出
+
+脚本正在等待人工检查。发布或取消后，在 Playwright 调试器中点击继续。
+
+### 可以在服务器无头运行吗
+
+当前实现固定使用可见浏览器，并依赖人工登录和发布确认，不适合无人值守的无头服务器。
+
+### 支持哪些视频格式和大小
+
+脚本本身不校验平台格式和大小限制，最终可用范围以各平台当前创作者后台提示为准。建议先使用平台普遍支持的 MP4 文件验证流程。
+
+## 项目结构
+
+```text
+autosocial-skills/
+├── .claude/skills/multi-platform-publish/  # Claude Code Skill
+├── conf.py                                 # 浏览器路径配置
+├── *_uploader.py                           # 各平台上传脚本
+├── metadata_example.json                   # 单平台元数据示例
+├── publish_config.example.json             # Agent 多平台配置示例
+├── requirements.txt
+├── QUICKSTART.md
+└── README.md
 ```
 
-### 抖音 (douyin_uploader.py)
+## 已知限制
 
-- 标题（30字限制）+ 描述 + 话题标签（最多5个）
-- 自动选择推荐封面
-- 支持两种版本的发布页面
+- 依赖平台网页结构，平台更新后可能需要调整选择器。
+- 不会自动验证发布后的公开页面或生成发布链接。
+- 不提供定时发布、队列管理、重试队列或并发批量发布服务。
+- 不保证所有账号、地区、灰度版本或平台页面变体都能使用。
+- Agent 多平台流程依赖宿主 Agent 正确读取配置并调用脚本，不是独立的 Python 编排器。
 
-```bash
-# 登录
-python douyin_uploader.py login
+## 贡献
 
-# 上传
-python douyin_uploader.py upload --video video.mp4 --metadata metadata.json
-```
+欢迎通过 [Issues](https://github.com/krillinai/autosocial-skills/issues) 报告平台改版或提出改进，也欢迎提交 Pull Request。修复平台选择器时，请说明账号页面版本、复现步骤和验证范围，不要提交任何登录状态文件。
 
-### 快手 (kuaishou_uploader.py)
+## 许可证与免责声明
 
-- 标题 + 描述 + 话题标签（最多3个）
-- 所有内容填充在同一个描述框
-- 自动检测上传完成
-
-```bash
-# 登录
-python kuaishou_uploader.py login
-
-# 上传
-python kuaishou_uploader.py upload --video video.mp4 --metadata metadata.json
-```
-
-### 微信视频号 (wechat_channels_uploader.py)
-
-- 描述 + 话题标签（建议3个）+ 短标题（6-16字符）
-- 自动格式化短标题
-- 微信扫码登录
-
-```bash
-# 登录
-python wechat_channels_uploader.py login
-
-# 上传
-python wechat_channels_uploader.py upload --video video.mp4 --metadata metadata.json
-```
-
----
-
-## 📋 命令行参数
-
-| 参数 | 说明 | 必填 | 示例 |
-|------|------|------|------|
-| `action` | 操作类型 | ✅ | `login` 或 `upload` |
-| `--video` | 视频文件路径 | upload时必填 | `video.mp4` |
-| `--title` | 视频标题 | 可选 | `"我的视频标题"` |
-| `--desc` | 视频描述 | 可选 | `"视频描述内容"` |
-| `--tags` | 标签（逗号分隔） | 可选 | `"标签1,标签2,标签3"` |
-| `--metadata` | 元数据JSON文件 | 可选 | `metadata.json` |
-| `--account` | Cookie文件路径 | 可选 | 默认自动生成 |
-
----
-
-## 🔧 高级用法
-
-### 批量上传
-
-创建批量上传脚本 `batch_upload.sh`：
-
-```bash
-#!/bin/bash
-
-# 定义视频列表
-videos=(
-  "video1.mp4"
-  "video2.mp4"
-  "video3.mp4"
-)
-
-# 批量上传到小红书
-for video in "${videos[@]}"; do
-  python xhs_uploader.py upload --video "$video" --metadata "${video%.mp4}.json"
-done
-```
-
-### 多账号管理
-
-使用 `--account` 参数指定不同的 Cookie 文件：
-
-```bash
-# 账号1
-python xhs_uploader.py upload --video video.mp4 --account account1.json --metadata metadata.json
-
-# 账号2
-python xhs_uploader.py upload --video video.mp4 --account account2.json --metadata metadata.json
-```
-
-### 自定义 Chrome 路径
-
-修改 `conf.py`：
-
-```python
-LOCAL_CHROME_PATH = "/path/to/chrome"  # Windows: "C:/Program Files/Google/Chrome/Application/chrome.exe"
-```
-
----
-
-## ❓ 常见问题
-
-### 1. 登录后 Cookie 失效怎么办？
-
-重新运行登录命令：
-
-```bash
-python xhs_uploader.py login
-```
-
-### 2. 上传卡住不动？
-
-- 检查网络连接
-- 确认视频文件大小（建议 < 100MB）
-- 查看浏览器是否有弹窗需要处理
-
-### 3. 如何查看详细日志？
-
-脚本会实时输出详细的上传进度，包括：
-- 视频上传状态
-- 内容填充进度
-- 错误提示信息
-
-### 4. 支持无头模式吗？
-
-目前不支持无头模式（headless），因为需要人工确认发布内容。
-
-### 5. 视频格式有要求吗？
-
-支持常见视频格式（MP4、MOV、AVI 等），建议使用 MP4 格式以获得最佳兼容性。
-
----
-
-## 🛡️ 安全说明
-
-- ✅ Cookie 文件存储在本地 `cookiesFile/` 目录
-- ✅ 不会自动点击发布按钮，需要人工确认
-- ✅ 所有操作都在本地浏览器中完成
-- ⚠️ 请妥善保管 Cookie 文件，不要泄露给他人
-
----
-
-## 📝 项目结构
-
-```
-auto_social/
-├── xhs_uploader.py              # 小红书上传脚本
-├── douyin_uploader.py           # 抖音上传脚本
-├── kuaishou_uploader.py         # 快手上传脚本
-├── wechat_channels_uploader.py  # 微信视频号上传脚本
-├── conf.py                      # 配置文件（可选）
-├── cookiesFile/                 # Cookie 存储目录（自动生成）
-├── README.md                    # 项目文档
-└── LICENSE                      # 开源协议
-```
-
----
-
-## 🤝 贡献指南
-
-欢迎提交 Issue 和 Pull Request！
-
-1. Fork 本项目
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 开启 Pull Request
-
----
-
-## 📄 开源协议
-
-本项目采用 [MIT License](LICENSE) 开源协议。
-
----
-
-## ⚠️ 免责声明
-
-本工具仅供学习和研究使用，请遵守各平台的服务条款和使用规范。使用本工具产生的任何后果由使用者自行承担。
-
----
-
-## 🌟 Star History
-
-如果这个项目对你有帮助，请给个 Star ⭐️
-
----
-
-## 📮 联系方式
-
-- 提交 Issue: [GitHub Issues](https://github.com/yourusername/auto_social/issues)
-- 讨论交流: [GitHub Discussions](https://github.com/yourusername/auto_social/discussions)
-
----
-
-<div align="center">
-
-**[⬆ 回到顶部](#auto-social---自动化社交媒体视频上传工具)**
-
-Made with ❤️ by Auto Social Team
-
-</div>
+本项目采用 [MIT License](LICENSE)。项目用于辅助用户操作其有权使用的平台账号，不代表任何平台官方工具。使用者应自行确认内容权利、账号权限及平台规则，并对最终发布动作负责。

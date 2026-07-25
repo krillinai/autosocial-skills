@@ -1,124 +1,94 @@
-# Multi-Platform Publish Skill 快速使用指南
+# 快速开始
 
-## 一分钟快速开始
+本指南帮助你完成一次单平台视频上传准备。脚本会上传并填写内容，最终发布按钮仍由你在浏览器中确认。
 
-### 1. 安装 Skill（可选，全局使用）
-
-**Linux/macOS:**
-```bash
-bash install_skill.sh
-```
-
-**Windows:**
-```cmd
-install_skill.bat
-```
-
-### 2. 准备配置文件
+## 1. 安装
 
 ```bash
-cp publish_config.example.json my_video.json
+git clone https://github.com/krillinai/autosocial-skills.git
+cd autosocial-skills
+
+python3 -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+
+python -m pip install -r requirements.txt
+python -m playwright install chromium
 ```
 
-编辑 `my_video.json`：
-```json
-{
-  "video": "path/to/your/video.mp4",
-  "metadata": {
-    "title": "你的视频标题",
-    "description": "你的视频描述",
-    "tags": "标签1,标签2,标签3"
-  }
-}
-```
+## 2. 登录一个平台
 
-### 3. 使用 Skill
+以小红书为例：
 
-在 Claude Code 中说：
-```
-使用 my_video.json 发布视频
-```
-
-就这么简单！Claude 会自动：
-1. 验证配置
-2. 依次发布到 4 个平台
-3. 生成发布报告
-
-## 前置条件
-
-确保已完成各平台登录：
 ```bash
 python xhs_uploader.py login
+```
+
+完成扫码或账号登录，确认进入创作者后台，然后在 Playwright 调试器中点击继续。登录状态会保存到 `cookiesFile/xhs_account.json`。
+
+其他平台：
+
+```bash
 python douyin_uploader.py login
 python kuaishou_uploader.py login
 python wechat_channels_uploader.py login
 ```
 
-## 常见用法
+## 3. 准备元数据
 
-### 交互式发布
-```
-对 Claude 说: 发布视频到所有平台
-```
-
-### 选择性发布
-```
-对 Claude 说: 只发布到小红书和抖音
-```
-
-### 使用配置文件
-```
-对 Claude 说: 使用 config.json 发布视频
-```
-
-## 配置文件示例
-
-**最简配置：**
-```json
-{
-  "video": "video.mp4",
-  "metadata": {
-    "title": "标题",
-    "description": "描述",
-    "tags": "标签1,标签2"
-  }
-}
-```
-
-**完整配置：**
-```json
-{
-  "video": "videos/demo.mp4",
-  "metadata": {
-    "title": "7分钟赶走脑雾",
-    "description": "感觉大脑迟钝、分心或精神疲惫？这个视频教你科学方法快速恢复专注力。",
-    "tags": "脑雾,专注力,神经科学,心理技巧,效率提升"
-  },
-  "platforms": ["xhs", "douyin", "kuaishou", "wechat"],
-  "accounts": {
-    "xhs": "cookiesFile/xhs_account.json",
-    "douyin": "cookiesFile/douyin_account.json",
-    "kuaishou": "cookiesFile/kuaishou_account.json",
-    "wechat": "cookiesFile/wechat_account.json"
-  }
-}
-```
-
-## 故障排除
-
-### Cookie 过期
 ```bash
-python {platform}_uploader.py login
+cp metadata_example.json metadata.json
 ```
 
-### 视频文件找不到
-使用绝对路径或相对于项目根目录的路径。
+编辑 `metadata.json`：
 
-### 上传失败
-查看错误信息，修复后重新运行或单独重试失败的平台。
+```json
+{
+  "title": "视频标题",
+  "description": "视频描述",
+  "tags": "标签1,标签2,标签3"
+}
+```
 
-## 更多信息
+## 4. 上传并检查
 
-- 详细文档: [.claude/skills/multi-platform-publish/README.md](.claude/skills/multi-platform-publish/README.md)
-- Skill 定义: [.claude/skills/multi-platform-publish/SKILL.md](.claude/skills/multi-platform-publish/SKILL.md)
-- 项目主页: [README.md](README.md)
+```bash
+python xhs_uploader.py upload \
+  --video "/absolute/path/to/video.mp4" \
+  --metadata metadata.json
+```
+
+脚本暂停后：
+
+1. 检查目标账号。
+2. 检查视频、封面、标题、描述和标签。
+3. 在平台页面手动发布或取消。
+4. 回到 Playwright 调试器点击继续。
+
+## 使用其他平台
+
+将脚本名替换为：
+
+```text
+douyin_uploader.py
+kuaishou_uploader.py
+wechat_channels_uploader.py
+```
+
+## 使用多平台 Skill
+
+安装 Claude Code Skill：
+
+```bash
+bash install_skill.sh
+cp publish_config.example.json my_publish.json
+```
+
+编辑 `my_publish.json` 后，在 Claude Code 中输入：
+
+```text
+使用 multi-platform-publish Skill，读取 my_publish.json，检查配置后依次准备发布。
+```
+
+每个平台仍会分别打开浏览器，并等待你完成最终发布确认。
+
+完整参数、多账号方式、安全说明和故障排查见 [`README.md`](README.md)。
